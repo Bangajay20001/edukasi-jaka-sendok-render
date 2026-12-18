@@ -14,7 +14,7 @@ jobs:
       - run: npm install playwright-core@1.65.2 --no-save
       - name: render chunk
         run: |
-          A=$(( ${{ matrix.chunk }} * 96 )); B=$(( A + 95 )); if [ $B -gt 1919 ]; then B=1919; fi
+          A=$(( ${{ matrix.chunk }} * 134 )); B=$(( A + 133 )); if [ $B -gt 2679 ]; then B=2679; fi
           CHROME=$(which google-chrome || which chromium || which chromium-browser) node render.mjs frames "$A-$B" 1 0.92
       - uses: actions/upload-artifact@v4
         with:

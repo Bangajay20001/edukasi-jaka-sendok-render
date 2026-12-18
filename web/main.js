@@ -126,13 +126,32 @@ const scaleG = new THREE.Group(); scaleG.position.set(0, 0.08, 1.6); world.add(s
 add(tbox(2.8, 0.34, 1.9, 1), metalDark, 0, 0.17, 0, scaleG);
 add(tbox(2.45, 0.14, 1.6, 1), metal, 0, 0.41, 0, scaleG);                     // piringan, top y=0.48+0.08
 for (const s of [-1, 1]) add(new THREE.CylinderGeometry(0.09, 0.11, 0.34, 8), tyre, s * 1.45, 0.17, 0.95, scaleG);
-const spoon = new THREE.Group(); spoon.position.set(-0.1, 0.66, 0); spoon.rotation.y = -0.32; scaleG.add(spoon);
-const bowl = add(new THREE.SphereGeometry(0.46, 20, 14), metal, -0.55, 0, 0, spoon); bowl.scale.set(1.12, 0.34, 0.78);
+// SENDOK TEH RAKSASA (kritik Ajayy 2026-12-19: "narasi bilang sendok mana sendoknya"):
+// siluet sendok tak terbantahkan — mangkuk oval cekung berbingkai + gagang panjang menyambung,
+// di atas pedestal, kilau logam terang + highlight putih + sparkle. Jaka di samping buat skala.
+const spoonShine = toon({ color: '#eef2f8', emissive: '#aebfd4', emissiveIntensity: 0.35 });
+const spoonInner = toon({ color: '#9fb4c8', emissive: '#6f8aa8', emissiveIntensity: 0.25 });
+for (const sx of [-0.62, 0.55]) add(tbox(0.16, 0.34, 0.3, 1), metalDark, sx, 0.65, 0, scaleG); // tumpuan pedestal
+const spoon = new THREE.Group(); spoon.position.set(-0.18, 0.98, 0.05); spoon.rotation.order = 'YXZ'; spoon.rotation.y = Math.PI - 0.38; spoon.rotation.z = 0.10; scaleG.add(spoon); // mangkuk kanan, gagang ke Jaka
+const bowl = add(new THREE.SphereGeometry(0.58, 24, 16), spoonShine, -0.78, 0, 0, spoon); bowl.scale.set(1.18, 0.30, 0.82);
+const bowlInner = add(new THREE.SphereGeometry(0.5, 24, 16), spoonInner, -0.78, 0.085, 0, spoon, { cast: false }); bowlInner.scale.set(1.12, 0.22, 0.74);
+const rim = add(new THREE.TorusGeometry(0.56, 0.045, 10, 36), spoonShine, -0.78, 0.13, 0, spoon); rim.rotation.x = Math.PI / 2; rim.scale.set(1.18, 0.82, 1);
 const spoonGlowMat = toon({ color: '#bfe4ff', emissive: '#5aa8ff', emissiveIntensity: 0.15 });
-const glowDisc = add(new THREE.SphereGeometry(0.36, 18, 12), spoonGlowMat, -0.55, 0.1, 0, spoon, { cast: false }); glowDisc.scale.set(1.05, 0.36, 0.7);
-const handle = add(new THREE.CylinderGeometry(0.075, 0.095, 1.8, 10), metal, 0.5, 0.16, 0, spoon);
-handle.rotation.z = Math.PI / 2 - 0.24;
-const knob = add(new THREE.SphereGeometry(0.13, 12, 10), metal, 1.36, 0.37, 0, spoon); knob.scale.set(1.5, 0.5, 0.95);
+const glowDisc = add(new THREE.SphereGeometry(0.42, 18, 12), spoonGlowMat, -0.78, 0.16, 0, spoon, { cast: false }); glowDisc.scale.set(1.08, 0.30, 0.68);
+const neck = add(tbox(0.42, 0.09, 0.20, 1), spoonShine, -0.02, 0.05, 0, spoon); neck.rotation.z = 0.10;
+const handle = add(new THREE.CylinderGeometry(0.055, 0.085, 1.55, 12), spoonShine, 0.82, 0.17, 0, spoon);
+handle.rotation.z = Math.PI / 2 - 0.16; handle.scale.z = 0.55;
+const knob = add(new THREE.SphereGeometry(0.16, 14, 10), spoonShine, 1.62, 0.30, 0, spoon); knob.scale.set(1.6, 0.42, 0.95);
+// highlight putih memanjang di gagang + sparkle bintang di mangkuk (kilau logam terbaca)
+const hi = add(tbox(1.3, 0.03, 0.045, 1), toon({ color: '#ffffff', emissive: '#ffffff', emissiveIntensity: 0.9 }), 0.82, 0.235, 0.035, spoon, { cast: false }); hi.rotation.z = 0.16;
+const sparkMat = toon({ color: '#fff6c8', emissive: '#ffe27a', emissiveIntensity: 1.2 });
+const sparkles = [];
+for (const [sx, sy, sz, ss] of [[-1.15, 0.40, 0.25, 0.09], [-0.45, 0.46, -0.2, 0.07], [1.55, 0.52, 0.15, 0.08]]) {
+  const sp = new THREE.Group(); sp.position.set(sx, sy, sz); spoon.add(sp);
+  add(tbox(ss * 2, ss * 0.32, 0.02, 1), sparkMat, 0, 0, 0, sp, { cast: false });
+  add(tbox(ss * 0.32, ss * 2, 0.02, 1), sparkMat, 0, 0, 0, sp, { cast: false });
+  sparkles.push(sp);
+}
 // papan penghitung berat (gag visual besar) di kanan belakang timbangan, jauh dari karakter
 const counterG = new THREE.Group(); counterG.position.set(3.15, 0.08, -1.15); counterG.rotation.y = -0.18; world.add(counterG);
 for (const s of [-1, 1]) add(tbox(0.16, 1.7, 0.16, 1), metalDark, s * 0.95, 0.85, 0, counterG);
@@ -438,8 +457,9 @@ function placeSun(L, focus) {
 function worldState(S, f) {
   const W = worldAt(f);
   // sendok bergetar tapi TIDAK bergerak (joke-nya: seberat gunung)
-  spoon.position.x = -0.1 + (W.spoonTremble ? Math.sin(f * 1.7) * 0.006 : 0);
-  spoon.rotation.z = W.knock * Math.sin(f * 0.9) * 0.02;
+  spoon.position.x = -0.18 + (W.spoonTremble ? Math.sin(f * 1.7) * 0.006 : 0);
+  spoon.rotation.z = 0.10 + W.knock * Math.sin(f * 0.9) * 0.02;
+  sparkles.forEach((sp, i) => { const sc = 0.75 + 0.45 * Math.abs(Math.sin(f * 0.09 + i * 2.1)); sp.scale.setScalar(sc); sp.rotation.z = 0.785 + f * 0.02 + i; });
   spoonGlowMat.emissiveIntensity = 0.15 + W.glow * (0.75 + Math.sin(f * 0.12) * 0.2) + W.knock * 0.5;
   // forklift: garpu naik lalu melengkung menyerah
   forkArm.position.y = 0.32 + W.fork * 0.55 - W.forkSag * 0.3;
@@ -513,7 +533,11 @@ const swapForNd = (on) => {
   });
 };
 
-window.renderFrame = (f) => {
+// TEMPO NARASI BARU (kritik Ajayy 2026-12-19 'narasinya kecepetan'): VO 223 -> 160 kata/menit,
+// semua timing visual di-warp x1.3956 mengikuti VO baru (total 2680 frame / 89,3 dtk).
+const TIME_WARP = 1.3956;
+window.renderFrame = (fIn) => {
+  const f = Math.min(1919, fIn / TIME_WARP);
   const S = shotAt(f), L = lightFor(S, f), C = camAt(f);
   applyLight(L, f);
   camera.position.set(...C.pos); camera.up.set(0, 1, 0); camera.lookAt(...C.look); camera.rotateZ(rx(C.roll || 0));
@@ -539,5 +563,5 @@ window.renderFrame = (f) => {
   renderer.setRenderTarget(null); renderer.render(dofScene, fsCam);
   return true;
 };
-window.TOTAL = TOTAL;
+window.TOTAL = Math.ceil(TOTAL * TIME_WARP);
 window.ready = true;
