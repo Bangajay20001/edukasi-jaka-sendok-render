@@ -385,7 +385,7 @@ export const fxCard = (p, kind, opts = {}) => {
       p.stroke([[x + 62, y - 62], [x - 62, y + 62]], 20, '#d2372f');
     });
   } else if (kind === 'tag') {
-    g.font = `bold ${(opts.text || '').length > 10 ? 52 : 76}px DejaVu Sans, sans-serif`; g.textAlign = 'center';
+    g.font = `bold ${(opts.text || '').length > 10 ? 38 : 76}px DejaVu Sans, sans-serif`; g.textAlign = 'center';
     g.strokeStyle = '#1d1d22'; g.lineWidth = 16; g.strokeText(opts.text || '', cx, cy);
     g.fillStyle = '#ffd94a'; g.fillText(opts.text || '', cx, cy);
   } else if (kind === 'q') {
